@@ -1,0 +1,41 @@
+#!/bin/sh
+
+printf 'Mounting essential filesystems...\n'
+
+mount -t proc proc /proc
+mount -t devtmpfs devtmpfs /dev
+mount -t tmpfs tmpfs /tmp
+mount -t tmpfs tmpfs /run
+mount -t sysfs sysfs /sys
+
+printf "Mounting '/dev/pts'...\n"
+
+mkdir -p /dev/pts
+mount -t devpts devpts /dev/pts
+
+printf "Mounting '/dev/shm'...\n"
+
+mkdir -p /dev/shm
+mount -t tmpfs tmpfs /dev/shm
+
+printf 'Remounting / as rw...\n'
+
+mount -o remount,rw /
+
+printf 'Setting hostname...\n'
+
+if [ -f "/etc/hostname" ]; then
+	hostname "$(cat /etc/hostname)"
+else
+	printf "WARNING: no '/etc/hostname' found, continuing...\n"
+fi
+
+printf 'Setting keyboard layout...\n'
+
+loadkeys br-abnt2
+
+printf "Creating '/run/0x1'...\n" # This is essential and must be created by genesis, don't remove
+
+mkdir -p /run/0x1
+
+printf "Genesis done!\n"

@@ -1,0 +1,7 @@
+#!/bin/sh
+
+0x1c stop all
+sleep 2
+
+umount -a -r
+mount -o remount,ro /
