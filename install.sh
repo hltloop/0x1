@@ -21,12 +21,12 @@ if ! install -m 755 out/0x1 /sbin/0x1; then
 fi
 
 if ! install -m 755 out/poweroff /sbin/poweroff; then
-	printf 'install.sh: ERROR: failed to install 0x1 to /sbin\n'
+	printf 'install.sh: ERROR: failed to install poweroff to /sbin\n'
 	exit 1
 fi
 
 if ! install -m 755 out/reboot /sbin/reboot; then
-	printf 'install.sh: ERROR: failed to install 0x1 to /sbin\n'
+	printf 'install.sh: ERROR: failed to install reboot to /sbin\n'
 	exit 1
 fi
 
