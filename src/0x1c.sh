@@ -2,6 +2,11 @@
 
 main() # {{{
 {
+	if [ "$(id -u)" -ne 0 ]; then
+		printf '0x1c: ERROR: 0x1c requires root privileges\n'
+		exit 1
+	fi
+
 	if [ "$#" -lt 1 ]; then
 		printf '0x1c: ERROR: 0x1c must have an argument\n'
 		exit 1
