@@ -14,13 +14,13 @@
 Build it:
 
 ```sh
-./build
+./build.sh
 ```
 
 And as root install it:
 
 ```sh
-./install
+./install.sh
 ```
 
 P.S. This is going to install `/sbin/poweroff`, `/sbin/reboot` and `/sbin/0x1`.
