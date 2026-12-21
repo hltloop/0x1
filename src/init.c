@@ -39,7 +39,7 @@ static int run_service(const char *service)
 		return 1;
 	}
 
-	if (service_pid > 0)
+	if (service_pid == 0)
 	{
 		execl("/bin/sh", "sh", service, (char *)NULL);
 		perror("0x1: execl");
