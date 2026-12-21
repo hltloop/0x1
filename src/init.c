@@ -1,0 +1,141 @@
+#include <dirent.h>
+#include <stdio.h>
+#include <sys/types.h>
+#include <sys/wait.h>
+#include <unistd.h>
+#include <string.h>
+#include <errno.h>
+
+#include "util.h"
+
+#define MAX_SERVICES 64
+
+struct service {
+	char path[256];
+	pid_t pid;
+};
+
+struct service services[MAX_SERVICES] = {0};
+int service_count = 0;
+
+static int service_registrated(const char *service_path)
+{
+	for (int i = 0; i < service_count; i++)
+	{
+		if (strcmp(services[i].path, service_path) == 0)
+			return 1;
+	}
+
+	return 0;
+}
+
+static int run_service(const char *service)
+{
+	pid_t service_pid = fork();
+
+	if (service_pid == -1)
+	{
+		perror("0x1: fork");
+		return 1;
+	}
+
+	if (service_pid > 0)
+	{
+		execl("/bin/sh", "sh", service, (char *)NULL);
+		perror("0x1: execl");
+		_exit(127);
+	}
+
+	return 0;
+}
+
+void reap_children(void)
+{
+	for (;;)
+	{
+		pid_t pid = waitpid(-1, NULL, WNOHANG);
+
+		if (pid > 0)
+		{
+			for (int i = 0; i < service_count; i++)
+			{
+				if (pid == services[i].pid)
+				{
+					services[i] = services[service_count - 1];
+					service_count--;
+					break;
+				}
+			}
+			continue;
+		}
+
+		if (pid == -1)
+		{
+			if (errno == EINTR)
+				continue;
+			else if (errno == ECHILD)
+				break;
+			else
+			{
+				perror("0x1: waitpid");
+				break;
+			}
+		}
+
+		break;
+	}
+}
+
+int main(void) {
+	/* Verifying if 0x1 is the PID 1 */
+
+	pid_t init_pid = getpid();
+
+	if (init_pid != 0) {
+		fprintf(stderr, "0x1: ERROR: init must be PID 1\n");
+		return 1;
+	}
+
+	/* Running genesis */
+
+	if (run_script("/etc/0x1/genesis") != 0) {
+		fprintf(stderr,
+				"0x1: ERROR: '/etc/0x1/genesis' didn't exited gracefully\n");
+		goto end;
+	}
+
+	/* Running services */
+	for (;;) {
+		DIR *services_dir = opendir("/etc/0x1/services");
+
+		if (!services_dir)
+		{
+			fprintf(stderr, "0x1: /etc/0x1/services: %s\n", strerror(errno));
+			goto end;
+		}
+
+		struct dirent *service_entry;
+
+		while ((service_entry = readdir(services_dir)) != NULL)
+		{
+			if (strcmp(service_entry->d_name, ".") == 0 || strcmp(service_entry->d_name, "..") == 0)
+				continue;
+
+			char service_path[256] = {0};
+			snprintf(service_path, sizeof(service_path), "/etc/0x1/services/%s", service_entry->d_name);
+			
+			if (service_registrated(service_path))
+				continue;
+
+			run_service(service_path);
+			snprintf(services[service_count].path, sizeof(services[service_count].path), "%s", service_path);
+			service_count++;
+		}
+
+		closedir(services_dir);	
+		reap_children();
+	
+	end:
+		sleep(1);
+	}
+}
