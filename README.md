@@ -54,7 +54,7 @@ P.S. All three commands support `all` as an service.
 
 ## Examples
 
-Example `genesis` and  `oblivion` available in [examples](examples/) folder.
+Example of `genesis`, `oblivion` and `services/` are available in [examples](examples/) folder.
 
 ## License
 

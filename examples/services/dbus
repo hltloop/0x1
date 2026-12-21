@@ -1,0 +1,5 @@
+#!/bin/sh
+exec 2>&1
+mkdir -p /run/dbus
+ln -sf /run/dbus /var/run/dbus
+exec dbus-daemon --system --nofork --nopidfile
