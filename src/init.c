@@ -5,6 +5,7 @@
 #include <unistd.h>
 #include <string.h>
 #include <errno.h>
+#include <libgen.h>
 
 #include "util.h"
 
@@ -61,7 +62,11 @@ void reap_children(void)
 			{
 				if (pid == services[i].pid)
 				{
-					services[i] = services[service_count - 1];
+					char run_path[256] = {0};
+					snprintf(run_path, sizeof(run_path), "/run/0x1/%s.pid", basename(services[i].path));
+					unlink(run_path);
+
+					services[i] = services[service_count - 1];		
 					service_count--;
 					break;
 				}
@@ -125,6 +130,12 @@ int main(void) {
 			if (service_registrated(service_path))
 				continue;
 			
+			char run_down_path[256] = {0};
+			snprintf(run_down_path, sizeof(run_down_path), "/run/0x1/%s.down", service_entry->d_name);
+			
+			if (access(run_down_path, F_OK) == 0)
+				continue;
+
 			if (service_count >= MAX_SERVICES)
 			{
 				fprintf(stderr, "0x1: ERROR: max service limit\n");
@@ -137,6 +148,19 @@ int main(void) {
 			snprintf(services[service_count].path, sizeof(services[service_count].path), "%s", service_path);
 			services[service_count].pid = service_pid;
 			service_count++;
+
+			char run_pid_path[256] = {0};
+			snprintf(run_pid_path, sizeof(run_pid_path), "/run/0x1/%s.pid", service_entry->d_name);
+
+			FILE *file = fopen(run_pid_path, "w");
+			if (!file)
+			{
+				perror("0x1: fopen");
+				continue;
+			}
+
+			fprintf(file, "%d\n", service_pid);
+			fclose(file);
 		}
 
 		closedir(services_dir);	
