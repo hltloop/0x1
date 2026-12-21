@@ -98,11 +98,9 @@ int main(void) {
 
 	/* Running genesis */
 
-	if (run_script("/etc/0x1/genesis") != 0) {
+	if (run_script("/etc/0x1/genesis") != 0)
 		fprintf(stderr,
-				"0x1: ERROR: '/etc/0x1/genesis' didn't exited gracefully\n");
-		goto end;
-	}
+				"0x1: WARNING: '/etc/0x1/genesis' didn't exited gracefully, continuing to service monitoring\n");
 
 	/* Running services */
 	for (;;) {
@@ -127,7 +125,7 @@ int main(void) {
 			if (service_registrated(service_path))
 				continue;
 			
-			if (service_count >= MAX_SERVICE)
+			if (service_count >= MAX_SERVICES)
 			{
 				fprintf(stderr, "0x1: ERROR: max service limit\n");
 				continue;
