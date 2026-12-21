@@ -36,7 +36,7 @@ static int run_service(const char *service)
 	if (service_pid == -1)
 	{
 		perror("0x1: fork");
-		return 1;
+		return -1;
 	}
 
 	if (service_pid == 0)
@@ -46,7 +46,7 @@ static int run_service(const char *service)
 		_exit(127);
 	}
 
-	return 0;
+	return service_pid;
 }
 
 void reap_children(void)
@@ -126,9 +126,18 @@ int main(void) {
 			
 			if (service_registrated(service_path))
 				continue;
+			
+			if (service_count >= MAX_SERVICE)
+			{
+				fprintf(stderr, "0x1: ERROR: max service limit\n");
+				continue;
+			}
 
-			run_service(service_path);
+			pid_t service_pid = run_service(service_path);
+			if (service_pid == -1)
+				continue;
 			snprintf(services[service_count].path, sizeof(services[service_count].path), "%s", service_path);
+			services[service_count].pid = service_pid;
 			service_count++;
 		}
 
