@@ -30,8 +30,8 @@ if ! install -m 755 out/reboot /sbin/reboot; then
 	exit 1
 fi
 
-if ! install -m 755 out/0x1c.sh /sbin/0x1c; then
-	printf 'install.sh: ERROR: failed to install reboot to /sbin\n'
+if ! install -m 755 src/0x1c.sh /sbin/0x1c; then
+	printf 'install.sh: ERROR: failed to install 0x1c to /sbin\n'
 	exit 1
 fi
 
