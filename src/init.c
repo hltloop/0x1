@@ -91,7 +91,7 @@ int main(void) {
 
 	pid_t init_pid = getpid();
 
-	if (init_pid != 0) {
+	if (init_pid != 1) {
 		fprintf(stderr, "0x1: ERROR: init must be PID 1\n");
 		return 1;
 	}
