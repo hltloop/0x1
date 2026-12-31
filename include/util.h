@@ -1,5 +1,5 @@
-#ifndef 0X1_UTIL_H
-#define 0X1_UTIL_H
+#ifndef ZEROX1_UTIL_H
+#define ZEROX1_UTIL_H
 
 #include <stdio.h>
 #include <sys/types.h>
