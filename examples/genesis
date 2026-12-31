@@ -24,10 +24,10 @@ mount -o remount,rw /
 
 printf 'Setting hostname...\n'
 
-if [ -f "/etc/hostname" ]; then
+if [ -f /etc/hostname ]; then
 	hostname "$(cat /etc/hostname)"
 else
-	printf "WARNING: no '/etc/hostname' found, continuing...\n"
+	printf "genesis: WARNING: no '/etc/hostname' found, continuing...\n"
 fi
 
 printf 'Setting keyboard layout...\n'
@@ -38,4 +38,4 @@ printf "Creating '/run/0x1'...\n" # This is essential and must be created by gen
 
 mkdir -p /run/0x1
 
-printf "Genesis done!\n"
+printf 'Genesis done!\n'

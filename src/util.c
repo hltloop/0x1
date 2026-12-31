@@ -7,20 +7,20 @@ int run_script(const char *script)
 
 	if (script_pid == -1)
 	{
-		perror("0x1: fork");
+		perror("0x1: ERROR: fork");
 		return 1;
 	}
 
 	if (script_pid == 0)
 	{
 		execl("/bin/sh", "sh", script, (char *)NULL);
-		perror("0x1: execl");
+		perror("0x1: ERROR: execl");
 		_exit(127);
 	}
 
 	if (waitpid(script_pid, &status, 0) == -1)
 	{
-		perror("0x1: waitpid");
+		perror("0x1: ERROR: waitpid");
 		return 1;
 	}
 
@@ -29,8 +29,8 @@ int run_script(const char *script)
 
 	if (WIFSIGNALED(status))
 	{
-		printf("0x1: '%s': terminated by signal '%d'\n", script,
-		       WTERMSIG(status));
+		fprintf(stderr, "0x1: ERROR: '%s': terminated by signal '%d'\n", script,
+		        WTERMSIG(status));
 		return 1;
 	}
 

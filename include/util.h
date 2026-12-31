@@ -8,4 +8,4 @@
 
 int run_script(const char *script);
 
-#endif
+#endif /* ZEROX1_UTIL_H */

@@ -17,8 +17,8 @@ struct service
 	pid_t pid;
 };
 
-struct service services[MAX_SERVICES] = {0};
-int service_count = 0;
+static struct service services[MAX_SERVICES] = {0};
+static int service_count = 0;
 
 static int service_registrated(const char *service_path)
 {
@@ -37,21 +37,21 @@ static int run_service(const char *service)
 
 	if (service_pid == -1)
 	{
-		perror("0x1: fork");
+		perror("0x1: ERROR: fork");
 		return -1;
 	}
 
 	if (service_pid == 0)
 	{
 		execl("/bin/sh", "sh", service, (char *)NULL);
-		perror("0x1: execl");
+		perror("0x1: ERROR: execl");
 		_exit(127);
 	}
 
 	return service_pid;
 }
 
-void reap_children(void)
+static void reap_children(void)
 {
 	for (;;)
 	{
@@ -84,7 +84,7 @@ void reap_children(void)
 				break;
 			else
 			{
-				perror("0x1: waitpid");
+				perror("0x1: ERROR: waitpid");
 				break;
 			}
 		}
@@ -118,7 +118,8 @@ int main(void)
 
 		if (!services_dir)
 		{
-			fprintf(stderr, "0x1: /etc/0x1/services: %s\n", strerror(errno));
+			fprintf(stderr, "0x1: ERROR: /etc/0x1/services: %s\n",
+			        strerror(errno));
 			goto end;
 		}
 
@@ -165,7 +166,7 @@ int main(void)
 			FILE *file = fopen(run_pid_path, "w");
 			if (!file)
 			{
-				perror("0x1: fopen");
+				perror("0x1: ERROR: fopen");
 				continue;
 			}
 
