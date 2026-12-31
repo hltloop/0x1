@@ -1,17 +1,18 @@
 #include <dirent.h>
+#include <errno.h>
+#include <libgen.h>
 #include <stdio.h>
+#include <string.h>
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <unistd.h>
-#include <string.h>
-#include <errno.h>
-#include <libgen.h>
 
 #include "util.h"
 
 #define MAX_SERVICES 64
 
-struct service {
+struct service
+{
 	char path[256];
 	pid_t pid;
 };
@@ -63,10 +64,11 @@ void reap_children(void)
 				if (pid == services[i].pid)
 				{
 					char run_path[256] = {0};
-					snprintf(run_path, sizeof(run_path), "/run/0x1/%s.pid", basename(services[i].path));
+					snprintf(run_path, sizeof(run_path), "/run/0x1/%s.pid",
+					         basename(services[i].path));
 					unlink(run_path);
 
-					services[i] = services[service_count - 1];		
+					services[i] = services[service_count - 1];
 					service_count--;
 					break;
 				}
@@ -91,12 +93,14 @@ void reap_children(void)
 	}
 }
 
-int main(void) {
+int main(void)
+{
 	/* Verifying if 0x1 is the PID 1 */
 
 	pid_t init_pid = getpid();
 
-	if (init_pid != 1) {
+	if (init_pid != 1)
+	{
 		fprintf(stderr, "0x1: ERROR: init must be PID 1\n");
 		return 1;
 	}
@@ -104,11 +108,12 @@ int main(void) {
 	/* Running genesis */
 
 	if (run_script("/etc/0x1/genesis") != 0)
-		fprintf(stderr,
-				"0x1: WARNING: '/etc/0x1/genesis' didn't exited gracefully, continuing to service monitoring\n");
+		fprintf(stderr, "0x1: WARNING: '/etc/0x1/genesis' didn't exited "
+		                "gracefully, continuing to service monitoring\n");
 
 	/* Running services */
-	for (;;) {
+	for (;;)
+	{
 		DIR *services_dir = opendir("/etc/0x1/services");
 
 		if (!services_dir)
@@ -121,18 +126,21 @@ int main(void) {
 
 		while ((service_entry = readdir(services_dir)) != NULL)
 		{
-			if (strcmp(service_entry->d_name, ".") == 0 || strcmp(service_entry->d_name, "..") == 0)
+			if (strcmp(service_entry->d_name, ".") == 0 ||
+			    strcmp(service_entry->d_name, "..") == 0)
 				continue;
 
 			char service_path[256] = {0};
-			snprintf(service_path, sizeof(service_path), "/etc/0x1/services/%s", service_entry->d_name);
-			
+			snprintf(service_path, sizeof(service_path), "/etc/0x1/services/%s",
+			         service_entry->d_name);
+
 			if (service_registrated(service_path))
 				continue;
-			
+
 			char run_down_path[256] = {0};
-			snprintf(run_down_path, sizeof(run_down_path), "/run/0x1/%s.down", service_entry->d_name);
-			
+			snprintf(run_down_path, sizeof(run_down_path), "/run/0x1/%s.down",
+			         service_entry->d_name);
+
 			if (access(run_down_path, F_OK) == 0)
 				continue;
 
@@ -145,12 +153,14 @@ int main(void) {
 			pid_t service_pid = run_service(service_path);
 			if (service_pid == -1)
 				continue;
-			snprintf(services[service_count].path, sizeof(services[service_count].path), "%s", service_path);
+			snprintf(services[service_count].path,
+			         sizeof(services[service_count].path), "%s", service_path);
 			services[service_count].pid = service_pid;
 			service_count++;
 
 			char run_pid_path[256] = {0};
-			snprintf(run_pid_path, sizeof(run_pid_path), "/run/0x1/%s.pid", service_entry->d_name);
+			snprintf(run_pid_path, sizeof(run_pid_path), "/run/0x1/%s.pid",
+			         service_entry->d_name);
 
 			FILE *file = fopen(run_pid_path, "w");
 			if (!file)
@@ -163,9 +173,9 @@ int main(void) {
 			fclose(file);
 		}
 
-		closedir(services_dir);	
+		closedir(services_dir);
 		reap_children();
-	
+
 	end:
 		sleep(1);
 	}
