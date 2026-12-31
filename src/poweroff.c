@@ -1,14 +1,17 @@
 #define _DEFAULT_SOURCE
 
 #include <linux/reboot.h>
+#include <signal.h>
 #include <stdio.h>
 #include <sys/reboot.h>
 #include <unistd.h>
-
 #include "util.h"
 
 int main(void)
 {
+	signal(SIGHUP, SIG_IGN);
+	signal(SIGTERM, SIG_IGN);
+
 	if (run_script("/etc/0x1/oblivion") != 0)
 	{
 		fprintf(stderr,
