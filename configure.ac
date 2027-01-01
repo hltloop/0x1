@@ -1,0 +1,9 @@
+AC_INIT([0x1], [0.2])
+
+AC_PROG_CC
+
+AC_PREFIX_DEFAULT([/usr])
+AC_CONFIG_SRCDIR([src/init.c])
+AC_CONFIG_FILES([Makefile])
+
+AC_OUTPUT

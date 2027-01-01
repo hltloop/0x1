@@ -1,0 +1,22 @@
+CC = @CC@
+CPPFLAGS = -I include @CPPFLAGS@
+CFLAGS = @CFLAGS@
+PREFIX = @prefix@
+
+all:
+	mkdir -p build/
+	$(CC) $(CPPFLAGS) $(CFLAGS) src/util.c src/init.c -o build/0x1
+	$(CC) $(CPPFLAGS) $(CFLAGS) src/util.c src/poweroff.c -o build/poweroff
+	$(CC) $(CPPFLAGS) $(CFLAGS) src/util.c src/reboot.c -o build/reboot
+	cp src/0x1c.sh build/0x1c
+
+install:
+	install -D -m 755 build/0x1 $(DESTDIR)$(PREFIX)/sbin/0x1
+	install -D -m 755 build/poweroff $(DESTDIR)$(PREFIX)/sbin/poweroff
+	install -D -m 755 build/reboot $(DESTDIR)$(PREFIX)/sbin/reboot
+	install -D -m 755 build/0x1c $(DESTDIR)$(PREFIX)/sbin/0x1c
+clean:
+	rm -rf build/
+
+
+.PHONY: all install clean

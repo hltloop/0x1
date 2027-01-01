@@ -1,1 +1,6 @@
-out/
+build/
+configure~
+config.status
+config.log
+Makefile
+autom4te.cache/
