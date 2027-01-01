@@ -11,16 +11,17 @@
 
 ## Installing
 
-Build it:
+Configure and build it:
 
 ```sh
-./build.sh
+./configure --prefix=/usr
+make
 ```
 
 And as root install it:
 
 ```sh
-./install.sh
+make install
 ```
 
 P.S. This is going to install `/sbin/poweroff`, `/sbin/reboot` and `/sbin/0x1`.
